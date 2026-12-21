@@ -466,7 +466,7 @@ public final class ActiveMaceProjectile {
         completed = true;
         cleanupEntitiesAndTask();
 
-        // Mace stays safely inside the shooter's inventory; just play return feedback
+        giveMaceBack(shooter);
         shooter.getWorld().playSound(shooter.getLocation(), Sound.ITEM_TRIDENT_RETURN, 0.9f, 1.2f);
         plugin.getActiveProjectiles().remove(arrowId);
     }
@@ -477,6 +477,13 @@ public final class ActiveMaceProjectile {
         }
         completed = true;
         cleanupEntitiesAndTask();
+
+        Player shooter = plugin.getServer().getPlayer(shooterId);
+        if (shooter != null) {
+            giveMaceBack(shooter);
+        } else if (lastKnownLocation != null && lastKnownLocation.getWorld() != null) {
+            lastKnownLocation.getWorld().dropItemNaturally(lastKnownLocation, maceItem.clone());
+        }
         plugin.getActiveProjectiles().remove(arrowId);
     }
 

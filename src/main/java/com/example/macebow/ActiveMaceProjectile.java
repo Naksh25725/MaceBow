@@ -1,5 +1,6 @@
 package com.example.macebow;
 
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -137,10 +138,18 @@ public final class ActiveMaceProjectile {
         updateDisplayTransform(arrowLoc, arrow.getVelocity(), 0.45f);
 
         World world = arrowLoc.getWorld();
-        if (world != null && ticksLived % 2 == 0) {
-            world.spawnParticle(Particle.CLOUD, arrowLoc, 2, 0.08, 0.08, 0.08, 0.01);
+        if (world != null) {
+            Particle.DustOptions purpleDust = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.15f);
+            Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.0f);
+            world.spawnParticle(Particle.ELECTRIC_SPARK, arrowLoc, 3, 0.12, 0.12, 0.12, 0.04);
+            world.spawnParticle(Particle.DUST, arrowLoc, 2, 0.08, 0.08, 0.08, 0.0, purpleDust);
+            if (ticksLived % 2 == 0) {
+                world.spawnParticle(Particle.SOUL_FIRE_FLAME, arrowLoc, 2, 0.06, 0.06, 0.06, 0.01);
+                world.spawnParticle(Particle.DUST, arrowLoc, 1, 0.06, 0.06, 0.06, 0.0, cyanDust);
+                world.spawnParticle(Particle.CLOUD, arrowLoc, 1, 0.06, 0.06, 0.06, 0.01);
+            }
             if (windBurstLevel > 0) {
-                world.spawnParticle(Particle.CRIT, arrowLoc, 2, 0.1, 0.1, 0.1, 0.05);
+                world.spawnParticle(Particle.CRIT, arrowLoc, 3, 0.12, 0.12, 0.12, 0.06);
             }
         }
 
@@ -176,8 +185,12 @@ public final class ActiveMaceProjectile {
         updateDisplayTransform(lastKnownLocation, step, 0.65f);
 
         if (ticksLived % 2 == 0) {
+            Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 0.95f);
             lastKnownLocation.getWorld().spawnParticle(
-                    Particle.CRIT, lastKnownLocation, 1, 0.05, 0.05, 0.05, 0.02
+                    Particle.ELECTRIC_SPARK, lastKnownLocation, 2, 0.08, 0.08, 0.08, 0.03
+            );
+            lastKnownLocation.getWorld().spawnParticle(
+                    Particle.DUST, lastKnownLocation, 1, 0.05, 0.05, 0.05, 0.0, cyanDust
             );
         }
     }
@@ -346,21 +359,27 @@ public final class ActiveMaceProjectile {
             world.playSound(impactLoc, Sound.ENTITY_BREEZE_WIND_BURST, 1.0f, 1.1f);
         }
 
-        world.spawnParticle(Particle.EXPLOSION, impactLoc, heavyHit ? 3 : 1, 0.35, 0.2, 0.35, 0.0);
+        world.spawnParticle(Particle.FLASH, impactLoc, 1, 0.0, 0.0, 0.0, 0.0);
+        world.spawnParticle(Particle.GUST_EMITTER_LARGE, impactLoc, 1, 0.1, 0.1, 0.1, 0.0);
         world.spawnParticle(Particle.GUST_EMITTER_SMALL, impactLoc, 1 + windBurstLevel, 0.3, 0.1, 0.3, 0.0);
-        world.spawnParticle(Particle.CRIT, impactLoc, 16, 0.6, 0.4, 0.6, 0.18);
+        world.spawnParticle(Particle.EXPLOSION, impactLoc, heavyHit ? 3 : 2, 0.4, 0.25, 0.4, 0.0);
+        world.spawnParticle(Particle.ELECTRIC_SPARK, impactLoc, heavyHit ? 40 : 28, 1.1, 0.7, 1.1, 0.32);
+        world.spawnParticle(Particle.SOUL_FIRE_FLAME, impactLoc, heavyHit ? 26 : 18, 0.9, 0.4, 0.9, 0.14);
+        world.spawnParticle(Particle.CRIT, impactLoc, 22, 0.7, 0.45, 0.7, 0.2);
 
         // Ring of block debris matching the surface hit
         Block debrisBlock = hitBlock;
         if (debrisBlock == null || debrisBlock.getType().isAir()) {
             debrisBlock = impactLoc.clone().subtract(0, 0.6, 0).getBlock();
         }
-        if (!debrisBlock.getType().isAir()) {
-            int points = Math.max(10, (int) (radius * 4));
-            for (int i = 0; i < points; i++) {
-                double angle = (2.0 * Math.PI * i) / points;
-                double ringDist = radius * 0.65;
-                Location ringLoc = impactLoc.clone().add(Math.cos(angle) * ringDist, 0.15, Math.sin(angle) * ringDist);
+        Particle.DustOptions purpleRing = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.35f);
+        int points = Math.max(14, (int) (radius * 5));
+        for (int i = 0; i < points; i++) {
+            double angle = (2.0 * Math.PI * i) / points;
+            double ringDist = radius * 0.7;
+            Location ringLoc = impactLoc.clone().add(Math.cos(angle) * ringDist, 0.18, Math.sin(angle) * ringDist);
+            world.spawnParticle(Particle.DUST, ringLoc, 1, 0.05, 0.05, 0.05, 0.0, purpleRing);
+            if (!debrisBlock.getType().isAir()) {
                 world.spawnParticle(Particle.BLOCK, ringLoc, 3, 0.15, 0.05, 0.15, 0.08, debrisBlock.getBlockData());
             }
         }

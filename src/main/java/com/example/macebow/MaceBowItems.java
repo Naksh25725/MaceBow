@@ -37,6 +37,8 @@ public final class MaceBowItems {
                     Component.text("and automatically returns to you.", NamedTextColor.GRAY)
                             .decoration(TextDecoration.ITALIC, false),
                     Component.empty(),
+                    Component.text("No arrows needed — only a Mace!", NamedTextColor.LIGHT_PURPLE)
+                            .decoration(TextDecoration.ITALIC, false),
                     Component.text("Supports Density, Breach & Wind Burst", NamedTextColor.AQUA)
                             .decoration(TextDecoration.ITALIC, false)
             ));

@@ -10,33 +10,37 @@ cooldown-seconds: 1.5
 # Allow hitting other players (or teammates) with AoE smash damage.
 friendly-fire: true
 
-# Damage & impact tuning
+# Damage & impact tuning (boosted defaults)
 damage:
   # Base damage dealt on impact before drop/enchantment bonuses.
-  base: 6.0
+  base: 10.0
   # Extra damage dealt to the directly struck entity.
-  direct-hit-bonus: 4.0
+  direct-hit-bonus: 6.0
   # Extra damage added per block dropped from the shot's peak Y to impact Y.
-  fall-bonus-per-block: 1.5
+  fall-bonus-per-block: 2.0
   # Maximum total fall bonus damage.
-  max-fall-bonus: 24.0
+  max-fall-bonus: 32.0
   # Extra damage per block of effective drop per level of Density enchantment.
-  density-bonus-per-block: 0.5
+  density-bonus-per-block: 0.75
   # Extra damage scaling per point of target armor per level of Breach enchantment.
-  breach-armor-factor: 0.08
+  breach-armor-factor: 0.1
   # Damage multiplier applied to AoE targets (relative to base + fall bonus).
-  aoe-multiplier: 0.75
+  aoe-multiplier: 0.85
 
 # Area-of-effect shockwave tuning
 aoe:
-  radius: 4.5
-  horizontal-knockback: 1.15
-  vertical-boost: 0.45
+  radius: 5.0
+  horizontal-knockback: 1.25
+  vertical-boost: 0.5
   # Extra knockback multiplier per level of Wind Burst enchantment.
   wind-burst-knockback-per-level: 0.35
 
 # Projectile flight & return behavior
 projectile:
+  # Allow shooting the Mace Bow with zero arrows in inventory (only a Mace is required).
+  allow-no-arrow: true
+  # Launch speed used when firing without arrows in inventory.
+  no-arrow-launch-speed: 2.8
   # Multiplier applied to the launched arrow's velocity.
   velocity-multiplier: 0.95
   # Maximum ticks before an airborne mace automatically returns (20 ticks = 1s).

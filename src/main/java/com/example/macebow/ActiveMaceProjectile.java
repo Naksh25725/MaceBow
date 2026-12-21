@@ -46,6 +46,7 @@ public final class ActiveMaceProjectile {
 
     private BukkitRunnable task;
     private int ticksLived = 0;
+    private int returnTicks = 0;
     private double peakY;
     private float spinAngle = 0f;
     private boolean impacted = false;
@@ -100,8 +101,9 @@ public final class ActiveMaceProjectile {
     }
 
     private void startTrackingTask() {
-        int maxFlightTicks = plugin.getConfig().getInt("projectile.max-flight-ticks", 80);
-        double returnSpeed = Math.max(0.25, plugin.getConfig().getDouble("projectile.return-speed", 3.5));
+        int maxFlightTicks = plugin.getConfig().getInt("projectile.max-flight-ticks", 30);
+        double returnSpeed = Math.max(0.5, plugin.getConfig().getDouble("projectile.return-speed", 6.5));
+        int maxReturnTicks = Math.max(1, plugin.getConfig().getInt("projectile.max-return-ticks", 4));
 
         this.task = new BukkitRunnable() {
             @Override
@@ -116,7 +118,7 @@ public final class ActiveMaceProjectile {
                 if (!returning) {
                     handleFlightTick(maxFlightTicks);
                 } else {
-                    handleReturnTick(returnSpeed);
+                    handleReturnTick(returnSpeed, maxReturnTicks);
                 }
             }
         };
@@ -126,6 +128,10 @@ public final class ActiveMaceProjectile {
     private void handleFlightTick(int maxFlightTicks) {
         if (arrow.isDead() || !arrow.isValid()) {
             beginReturn(lastKnownLocation);
+            return;
+        }
+        if (arrow.isInBlock()) {
+            onImpact(arrow.getLocation(), null, arrow.getAttachedBlock());
             return;
         }
 
@@ -161,12 +167,14 @@ public final class ActiveMaceProjectile {
         }
     }
 
-    private void handleReturnTick(double returnSpeed) {
+    private void handleReturnTick(double returnSpeed, int maxReturnTicks) {
         Player shooter = plugin.getServer().getPlayer(shooterId);
         if (shooter == null || !shooter.isOnline() || shooter.isDead()) {
             forceReturnImmediate();
             return;
         }
+
+        returnTicks++;
 
         Location targetLoc = shooter.getLocation().add(0, 1.0, 0);
         if (lastKnownLocation.getWorld() == null
@@ -178,24 +186,22 @@ public final class ActiveMaceProjectile {
         Vector toShooter = targetLoc.toVector().subtract(lastKnownLocation.toVector());
         double distance = toShooter.length();
 
-        if (distance <= Math.max(1.25, returnSpeed + 0.35) || ticksLived > 400) {
+        if (distance <= Math.max(1.8, returnSpeed + 0.5) || returnTicks >= maxReturnTicks) {
             completeReturn(shooter);
             return;
         }
 
         Vector step = toShooter.normalize().multiply(returnSpeed);
         lastKnownLocation.add(step);
-        updateDisplayTransform(lastKnownLocation, step, 0.65f);
+        updateDisplayTransform(lastKnownLocation, step, 0.9f);
 
-        if (ticksLived % 2 == 0) {
-            Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 0.95f);
-            lastKnownLocation.getWorld().spawnParticle(
-                    Particle.ELECTRIC_SPARK, lastKnownLocation, 2, 0.08, 0.08, 0.08, 0.03
-            );
-            lastKnownLocation.getWorld().spawnParticle(
-                    Particle.DUST, lastKnownLocation, 1, 0.05, 0.05, 0.05, 0.0, cyanDust
-            );
-        }
+        Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.15f);
+        lastKnownLocation.getWorld().spawnParticle(
+                Particle.ELECTRIC_SPARK, lastKnownLocation, 3, 0.1, 0.1, 0.1, 0.04
+        );
+        lastKnownLocation.getWorld().spawnParticle(
+                Particle.DUST, lastKnownLocation, 2, 0.06, 0.06, 0.06, 0.0, cyanDust
+        );
     }
 
     private void updateDisplayTransform(Location location, Vector direction, float spinStep) {
@@ -230,19 +236,19 @@ public final class ActiveMaceProjectile {
         World world = impactLoc.getWorld();
         Player shooter = plugin.getServer().getPlayer(shooterId);
 
-        double baseDamage = cfg.getDouble("damage.base", 20.0);
-        double directHitBonus = cfg.getDouble("damage.direct-hit-bonus", 6.0);
-        double minDirectHpDamage = cfg.getDouble("damage.min-direct-hp-damage", 10.5);
-        double fallBonusPerBlock = cfg.getDouble("damage.fall-bonus-per-block", 2.5);
-        double maxFallBonus = cfg.getDouble("damage.max-fall-bonus", 40.0);
-        double densityPerBlock = cfg.getDouble("damage.density-bonus-per-block", 1.0);
-        double breachArmorFactor = cfg.getDouble("damage.breach-armor-factor", 0.12);
-        double aoeMultiplier = cfg.getDouble("damage.aoe-multiplier", 0.9);
+        double baseDamage = cfg.getDouble("damage.base", 50.0);
+        double directHitBonus = cfg.getDouble("damage.direct-hit-bonus", 20.0);
+        double minDirectHpDamage = cfg.getDouble("damage.min-direct-hp-damage", 18.0);
+        double fallBonusPerBlock = cfg.getDouble("damage.fall-bonus-per-block", 5.0);
+        double maxFallBonus = cfg.getDouble("damage.max-fall-bonus", 100.0);
+        double densityPerBlock = cfg.getDouble("damage.density-bonus-per-block", 1.5);
+        double breachArmorFactor = cfg.getDouble("damage.breach-armor-factor", 0.15);
+        double aoeMultiplier = cfg.getDouble("damage.aoe-multiplier", 1.0);
 
-        double aoeRadius = cfg.getDouble("aoe.radius", 5.5);
-        double horizontalKnockback = cfg.getDouble("aoe.horizontal-knockback", 1.35);
-        double verticalBoost = cfg.getDouble("aoe.vertical-boost", 0.55);
-        double windBurstKbPerLevel = cfg.getDouble("aoe.wind-burst-knockback-per-level", 0.35);
+        double aoeRadius = cfg.getDouble("aoe.radius", 6.0);
+        double horizontalKnockback = cfg.getDouble("aoe.horizontal-knockback", 1.45);
+        double verticalBoost = cfg.getDouble("aoe.vertical-boost", 0.6);
+        double windBurstKbPerLevel = cfg.getDouble("aoe.wind-burst-knockback-per-level", 0.4);
 
         boolean friendlyFire = cfg.getBoolean("friendly-fire", true);
 
@@ -385,6 +391,13 @@ public final class ActiveMaceProjectile {
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, impactLoc, 25, 0.8, 0.6, 0.8, 0.25);
         world.spawnParticle(Particle.CRIT, impactLoc, 30, 0.85, 0.55, 0.85, 0.25);
 
+        // Vertical shockwave pillar on impact
+        for (int y = 0; y < 8; y++) {
+            Location pillarLoc = impactLoc.clone().add(0, y * 0.65, 0);
+            world.spawnParticle(Particle.END_ROD, pillarLoc, 2, 0.15, 0.1, 0.15, 0.02);
+            world.spawnParticle(Particle.ELECTRIC_SPARK, pillarLoc, 3, 0.25, 0.1, 0.25, 0.05);
+        }
+
         // Double expanding ring (purple outer + cyan inner) + block debris
         Block debrisBlock = hitBlock;
         if (debrisBlock == null || debrisBlock.getType().isAir()) {
@@ -429,11 +442,20 @@ public final class ActiveMaceProjectile {
             return;
         }
         returning = true;
+        returnTicks = 0;
         if (startLoc != null) {
             lastKnownLocation = startLoc.clone();
         }
         if (arrow.isValid() && !arrow.isDead()) {
             arrow.remove();
+        }
+        // Instant return mode: hand the Mace straight back to the shooter with zero delay
+        if (plugin.getConfig().getBoolean("projectile.instant-return", true)) {
+            Player shooter = plugin.getServer().getPlayer(shooterId);
+            if (shooter != null && shooter.isOnline()) {
+                completeReturn(shooter);
+                return;
+            }
         }
     }
 

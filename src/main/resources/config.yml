@@ -1,53 +1,57 @@
-# MaceBowPro v2.0.0 Configuration (Paper 1.21.4+)
+# MaceBowPro v2.1.0 Configuration (Paper 1.21.4+)
 
 # If true, only bows created via /macebow give or the custom recipe can shoot maces.
 require-custom-bow: true
 
 # Cooldown between shots (in seconds).
-cooldown-seconds: 0.5
+cooldown-seconds: 0.25
 
 # Allow hitting other players with AoE smash damage.
 friendly-fire: true
 
-# Damage & impact tuning (10-heart / 2-hit kill defaults)
+# Damage & impact tuning (MASSIVE damage defaults)
 damage:
-  # Base damage dealt on impact (20.0 = 10 hearts raw).
-  base: 20.0
+  # Base damage dealt on impact (50.0 = 25 hearts raw).
+  base: 50.0
   # Extra damage dealt to the directly struck entity.
-  direct-hit-bonus: 6.0
-  # Minimum final HP removed on a direct hit regardless of armor (10.5 = 2-hit kill on 20 HP player).
-  min-direct-hp-damage: 10.5
+  direct-hit-bonus: 20.0
+  # Minimum final HP removed on a direct hit regardless of armor (18.0 = 9 full hearts!).
+  min-direct-hp-damage: 18.0
   # Extra damage added per block dropped from the shot's peak Y to impact Y.
-  fall-bonus-per-block: 2.5
+  fall-bonus-per-block: 5.0
   # Maximum total fall bonus damage.
-  max-fall-bonus: 40.0
+  max-fall-bonus: 100.0
   # Extra damage per block of effective drop per level of Density enchantment.
-  density-bonus-per-block: 1.0
+  density-bonus-per-block: 1.5
   # Extra damage scaling per point of target armor per level of Breach enchantment.
-  breach-armor-factor: 0.12
+  breach-armor-factor: 0.15
   # Damage multiplier applied to AoE targets (relative to base + fall bonus).
-  aoe-multiplier: 0.9
+  aoe-multiplier: 1.0
 
 # Area-of-effect shockwave tuning
 aoe:
-  radius: 5.5
-  horizontal-knockback: 1.35
-  vertical-boost: 0.55
+  radius: 6.0
+  horizontal-knockback: 1.45
+  vertical-boost: 0.6
   # Extra knockback multiplier per level of Wind Burst enchantment.
-  wind-burst-knockback-per-level: 0.35
+  wind-burst-knockback-per-level: 0.4
 
-# Projectile flight & return behavior
+# Projectile flight & fast-return behavior
 projectile:
   # Allow shooting the Mace Bow with zero arrows in inventory (only a Mace is required).
   allow-no-arrow: true
   # Fast launch speed when firing without arrows in inventory.
-  no-arrow-launch-speed: 4.2
+  no-arrow-launch-speed: 4.5
   # Velocity multiplier when firing with vanilla bow draw.
-  velocity-multiplier: 1.35
-  # Maximum ticks before an airborne mace automatically returns (20 ticks = 1s).
-  max-flight-ticks: 80
-  # Fast return speed (blocks per tick) back to the shooter.
-  return-speed: 3.5
+  velocity-multiplier: 1.4
+  # Maximum ticks before an airborne mace automatically snaps back (30 ticks = 1.5s).
+  max-flight-ticks: 30
+  # Ultra-fast return speed (blocks per tick) back to the shooter.
+  return-speed: 6.5
+  # Hard cap on return animation ticks (4 ticks = 0.2s max before guaranteed inventory return).
+  max-return-ticks: 4
+  # If true, puts the Mace back into your inventory instantly on impact (no wait).
+  instant-return: true
   # Keep Mace safe from losing durability / breaking on use.
   damage-durability: false
 

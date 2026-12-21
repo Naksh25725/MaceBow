@@ -163,15 +163,10 @@ public final class MaceBowListener implements Listener {
             return;
         }
 
-        // Borrow the exact Mace item from the shooter's inventory
+        // Keep the player's real Mace safely inside their inventory at all times!
+        // Clone it only for the 3D projectile visual, enchantments, and impact damage.
         ItemStack launchedMace = maceItem.clone();
         launchedMace.setAmount(1);
-        if (maceItem.getAmount() > 1) {
-            maceItem.setAmount(maceItem.getAmount() - 1);
-            shooter.getInventory().setItem(maceSlot, maceItem);
-        } else {
-            shooter.getInventory().setItem(maceSlot, null);
-        }
 
         // Tag the carrier arrow and disable vanilla arrow damage / pickup
         arrow.getPersistentDataContainer().set(plugin.getMaceProjectileKey(), PersistentDataType.BYTE, (byte) 1);

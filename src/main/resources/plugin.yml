@@ -1,0 +1,21 @@
+name: MaceBow
+version: '${project.version}'
+main: com.example.macebow.MaceBowPlugin
+api-version: '1.21'
+author: MaceBow Developer
+description: Shoot maces from a custom bow with AoE smash impact and homing return.
+
+commands:
+  macebow:
+    description: Manage the Mace Bow plugin or give a Mace Bow.
+    usage: /macebow <give [player] | reload>
+    permission: macebow.admin
+    aliases: [mbow]
+
+permissions:
+  macebow.use:
+    description: Allows shooting maces with a Mace Bow.
+    default: true
+  macebow.admin:
+    description: Allows using /macebow give and /macebow reload.
+    default: op

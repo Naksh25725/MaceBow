@@ -1,0 +1,51 @@
+# MaceBow Configuration (Paper 1.21.4+)
+
+# If true, only bows created via /macebow give or the custom recipe can shoot maces.
+# If false, any bow can shoot maces when a mace is in the shooter's inventory.
+require-custom-bow: true
+
+# Cooldown between Mace Bow shots (in seconds). Set to 0 to disable.
+cooldown-seconds: 1.5
+
+# Allow hitting other players (or teammates) with AoE smash damage.
+friendly-fire: true
+
+# Damage & impact tuning
+damage:
+  # Base damage dealt on impact before drop/enchantment bonuses.
+  base: 6.0
+  # Extra damage dealt to the directly struck entity.
+  direct-hit-bonus: 4.0
+  # Extra damage added per block dropped from the shot's peak Y to impact Y.
+  fall-bonus-per-block: 1.5
+  # Maximum total fall bonus damage.
+  max-fall-bonus: 24.0
+  # Extra damage per block of effective drop per level of Density enchantment.
+  density-bonus-per-block: 0.5
+  # Extra damage scaling per point of target armor per level of Breach enchantment.
+  breach-armor-factor: 0.08
+  # Damage multiplier applied to AoE targets (relative to base + fall bonus).
+  aoe-multiplier: 0.75
+
+# Area-of-effect shockwave tuning
+aoe:
+  radius: 4.5
+  horizontal-knockback: 1.15
+  vertical-boost: 0.45
+  # Extra knockback multiplier per level of Wind Burst enchantment.
+  wind-burst-knockback-per-level: 0.35
+
+# Projectile flight & return behavior
+projectile:
+  # Multiplier applied to the launched arrow's velocity.
+  velocity-multiplier: 0.95
+  # Maximum ticks before an airborne mace automatically returns (20 ticks = 1s).
+  max-flight-ticks: 100
+  # Speed (blocks per tick) at which the mace flies back to the shooter.
+  return-speed: 1.4
+  # Apply 1 point of durability damage to the mace on impact (respects Unbreaking).
+  damage-durability: true
+
+# Optional crafting recipe for the Mace Bow
+crafting:
+  enabled: true

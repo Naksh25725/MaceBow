@@ -46,12 +46,12 @@ projectile:
   velocity-multiplier: 1.4
   # Maximum ticks before an airborne mace automatically snaps back (30 ticks = 1.5s).
   max-flight-ticks: 30
-  # Ultra-fast return speed (blocks per tick) back to the shooter.
-  return-speed: 6.5
-  # Hard cap on return animation ticks (4 ticks = 0.2s max before guaranteed inventory return).
-  max-return-ticks: 4
-  # If true, puts the Mace back into your inventory instantly on impact (no wait).
-  instant-return: true
+  # Ultra-fast visible return speed (blocks per tick) back to the shooter.
+  return-speed: 5.5
+  # Hard cap on return animation ticks (6 ticks = 0.3s max — always visibly zooms back AND arrives super fast).
+  max-return-ticks: 6
+  # Keep false so the glowing Mace visibly flies back to your hand before returning to inventory.
+  instant-return: false
   # Keep Mace safe from losing durability / breaking on use.
   damage-durability: false
 

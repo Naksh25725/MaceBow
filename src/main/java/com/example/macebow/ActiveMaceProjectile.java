@@ -87,14 +87,15 @@ public final class ActiveMaceProjectile {
             entity.setItemStack(item.clone());
             entity.setBillboard(Display.Billboard.FIXED);
             entity.setPersistent(false);
-            entity.setShadowRadius(0.35f);
-            entity.setShadowStrength(0.6f);
+            entity.setGlowing(true);
+            entity.setShadowRadius(0.45f);
+            entity.setShadowStrength(0.75f);
             entity.setInterpolationDuration(1);
             entity.setInterpolationDelay(0);
             entity.setTransformation(new Transformation(
                     new Vector3f(0f, 0f, 0f),
                     new AxisAngle4f(0f, 0f, 0f, 1f),
-                    new Vector3f(1.45f, 1.45f, 1.45f),
+                    new Vector3f(1.6f, 1.6f, 1.6f),
                     new AxisAngle4f(0f, 0f, 0f, 1f)
             ));
         });
@@ -102,8 +103,8 @@ public final class ActiveMaceProjectile {
 
     private void startTrackingTask() {
         int maxFlightTicks = plugin.getConfig().getInt("projectile.max-flight-ticks", 30);
-        double returnSpeed = Math.max(0.5, plugin.getConfig().getDouble("projectile.return-speed", 6.5));
-        int maxReturnTicks = Math.max(1, plugin.getConfig().getInt("projectile.max-return-ticks", 4));
+        double returnSpeed = Math.max(0.5, plugin.getConfig().getDouble("projectile.return-speed", 5.5));
+        int maxReturnTicks = Math.max(1, plugin.getConfig().getInt("projectile.max-return-ticks", 6));
 
         this.task = new BukkitRunnable() {
             @Override
@@ -193,14 +194,21 @@ public final class ActiveMaceProjectile {
 
         Vector step = toShooter.normalize().multiply(returnSpeed);
         lastKnownLocation.add(step);
-        updateDisplayTransform(lastKnownLocation, step, 0.9f);
+        updateDisplayTransform(lastKnownLocation, step, 1.1f);
 
-        Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.15f);
+        Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.35f);
+        Particle.DustOptions purpleDust = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.25f);
         lastKnownLocation.getWorld().spawnParticle(
-                Particle.ELECTRIC_SPARK, lastKnownLocation, 3, 0.1, 0.1, 0.1, 0.04
+                Particle.ELECTRIC_SPARK, lastKnownLocation, 6, 0.16, 0.16, 0.16, 0.06
         );
         lastKnownLocation.getWorld().spawnParticle(
-                Particle.DUST, lastKnownLocation, 2, 0.06, 0.06, 0.06, 0.0, cyanDust
+                Particle.DUST, lastKnownLocation, 2, 0.08, 0.08, 0.08, 0.0, cyanDust
+        );
+        lastKnownLocation.getWorld().spawnParticle(
+                Particle.DUST, lastKnownLocation, 2, 0.08, 0.08, 0.08, 0.0, purpleDust
+        );
+        lastKnownLocation.getWorld().spawnParticle(
+                Particle.END_ROD, lastKnownLocation, 2, 0.06, 0.06, 0.06, 0.02
         );
     }
 
@@ -220,7 +228,7 @@ public final class ActiveMaceProjectile {
         display.setTransformation(new Transformation(
                 new Vector3f(0f, 0f, 0f),
                 new AxisAngle4f(spinAngle, 1f, 0f, 0f),
-                new Vector3f(1.45f, 1.45f, 1.45f),
+                new Vector3f(1.6f, 1.6f, 1.6f),
                 new AxisAngle4f(0f, 0f, 0f, 1f)
         ));
     }
@@ -449,8 +457,8 @@ public final class ActiveMaceProjectile {
         if (arrow.isValid() && !arrow.isDead()) {
             arrow.remove();
         }
-        // Instant return mode: hand the Mace straight back to the shooter with zero delay
-        if (plugin.getConfig().getBoolean("projectile.instant-return", true)) {
+        // Only skip the return animation if explicitly configured true
+        if (plugin.getConfig().getBoolean("projectile.instant-return", false)) {
             Player shooter = plugin.getServer().getPlayer(shooterId);
             if (shooter != null && shooter.isOnline()) {
                 completeReturn(shooter);
@@ -467,7 +475,13 @@ public final class ActiveMaceProjectile {
         cleanupEntitiesAndTask();
 
         giveMaceBack(shooter);
-        shooter.getWorld().playSound(shooter.getLocation(), Sound.ITEM_TRIDENT_RETURN, 0.9f, 1.2f);
+        Location catchLoc = shooter.getLocation().add(0, 1.1, 0);
+        shooter.getWorld().playSound(catchLoc, Sound.ITEM_TRIDENT_RETURN, 1.0f, 1.2f);
+        shooter.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, catchLoc, 10, 0.25, 0.25, 0.25, 0.12);
+        shooter.getWorld().spawnParticle(
+                Particle.DUST, catchLoc, 6, 0.2, 0.2, 0.2, 0.0,
+                new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.25f)
+        );
         plugin.getActiveProjectiles().remove(arrowId);
     }
 

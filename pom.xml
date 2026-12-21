@@ -5,11 +5,11 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.example</groupId>
-    <artifactId>mace-bow</artifactId>
-    <version>1.0.0</version>
+    <artifactId>mace-bow-pro</artifactId>
+    <version>2.0.0</version>
     <packaging>jar</packaging>
 
-    <name>MaceBow</name>
+    <name>MaceBowPro</name>
     <description>Paper plugin that adds a Mace Bow capable of firing maces with AoE smash damage and automatic return.</description>
 
     <properties>
@@ -35,7 +35,7 @@
     </dependencies>
 
     <build>
-        <finalName>MaceBow-${project.version}</finalName>
+        <finalName>MaceBowPro-${project.version}</finalName>
         <resources>
             <resource>
                 <directory>src/main/resources</directory>

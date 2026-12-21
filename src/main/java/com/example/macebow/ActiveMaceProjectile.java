@@ -93,15 +93,15 @@ public final class ActiveMaceProjectile {
             entity.setTransformation(new Transformation(
                     new Vector3f(0f, 0f, 0f),
                     new AxisAngle4f(0f, 0f, 0f, 1f),
-                    new Vector3f(1.25f, 1.25f, 1.25f),
+                    new Vector3f(1.45f, 1.45f, 1.45f),
                     new AxisAngle4f(0f, 0f, 0f, 1f)
             ));
         });
     }
 
     private void startTrackingTask() {
-        int maxFlightTicks = plugin.getConfig().getInt("projectile.max-flight-ticks", 100);
-        double returnSpeed = Math.max(0.25, plugin.getConfig().getDouble("projectile.return-speed", 1.4));
+        int maxFlightTicks = plugin.getConfig().getInt("projectile.max-flight-ticks", 80);
+        double returnSpeed = Math.max(0.25, plugin.getConfig().getDouble("projectile.return-speed", 3.5));
 
         this.task = new BukkitRunnable() {
             @Override
@@ -139,17 +139,20 @@ public final class ActiveMaceProjectile {
 
         World world = arrowLoc.getWorld();
         if (world != null) {
-            Particle.DustOptions purpleDust = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.15f);
-            Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.0f);
-            world.spawnParticle(Particle.ELECTRIC_SPARK, arrowLoc, 3, 0.12, 0.12, 0.12, 0.04);
-            world.spawnParticle(Particle.DUST, arrowLoc, 2, 0.08, 0.08, 0.08, 0.0, purpleDust);
-            if (ticksLived % 2 == 0) {
-                world.spawnParticle(Particle.SOUL_FIRE_FLAME, arrowLoc, 2, 0.06, 0.06, 0.06, 0.01);
-                world.spawnParticle(Particle.DUST, arrowLoc, 1, 0.06, 0.06, 0.06, 0.0, cyanDust);
-                world.spawnParticle(Particle.CLOUD, arrowLoc, 1, 0.06, 0.06, 0.06, 0.01);
-            }
+            Particle.DustOptions purpleDust = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.35f);
+            Particle.DustOptions cyanDust = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.2f);
+            // Spiral helix trail
+            double angle = ticksLived * 0.9;
+            double offset = 0.42;
+            Location h1 = arrowLoc.clone().add(Math.cos(angle) * offset, Math.sin(angle) * offset, 0);
+            Location h2 = arrowLoc.clone().add(Math.cos(angle + Math.PI) * offset, Math.sin(angle + Math.PI) * offset, 0);
+            world.spawnParticle(Particle.DUST, h1, 1, 0.03, 0.03, 0.03, 0.0, purpleDust);
+            world.spawnParticle(Particle.DUST, h2, 1, 0.03, 0.03, 0.03, 0.0, cyanDust);
+            world.spawnParticle(Particle.ELECTRIC_SPARK, arrowLoc, 5, 0.16, 0.16, 0.16, 0.06);
+            world.spawnParticle(Particle.SOUL_FIRE_FLAME, arrowLoc, 3, 0.08, 0.08, 0.08, 0.02);
+            world.spawnParticle(Particle.END_ROD, arrowLoc, 1, 0.05, 0.05, 0.05, 0.01);
             if (windBurstLevel > 0) {
-                world.spawnParticle(Particle.CRIT, arrowLoc, 3, 0.12, 0.12, 0.12, 0.06);
+                world.spawnParticle(Particle.CRIT, arrowLoc, 4, 0.14, 0.14, 0.14, 0.08);
             }
         }
 
@@ -211,7 +214,7 @@ public final class ActiveMaceProjectile {
         display.setTransformation(new Transformation(
                 new Vector3f(0f, 0f, 0f),
                 new AxisAngle4f(spinAngle, 1f, 0f, 0f),
-                new Vector3f(1.25f, 1.25f, 1.25f),
+                new Vector3f(1.45f, 1.45f, 1.45f),
                 new AxisAngle4f(0f, 0f, 0f, 1f)
         ));
     }
@@ -227,17 +230,18 @@ public final class ActiveMaceProjectile {
         World world = impactLoc.getWorld();
         Player shooter = plugin.getServer().getPlayer(shooterId);
 
-        double baseDamage = cfg.getDouble("damage.base", 6.0);
-        double directHitBonus = cfg.getDouble("damage.direct-hit-bonus", 4.0);
-        double fallBonusPerBlock = cfg.getDouble("damage.fall-bonus-per-block", 1.5);
-        double maxFallBonus = cfg.getDouble("damage.max-fall-bonus", 24.0);
-        double densityPerBlock = cfg.getDouble("damage.density-bonus-per-block", 0.5);
-        double breachArmorFactor = cfg.getDouble("damage.breach-armor-factor", 0.08);
-        double aoeMultiplier = cfg.getDouble("damage.aoe-multiplier", 0.75);
+        double baseDamage = cfg.getDouble("damage.base", 20.0);
+        double directHitBonus = cfg.getDouble("damage.direct-hit-bonus", 6.0);
+        double minDirectHpDamage = cfg.getDouble("damage.min-direct-hp-damage", 10.5);
+        double fallBonusPerBlock = cfg.getDouble("damage.fall-bonus-per-block", 2.5);
+        double maxFallBonus = cfg.getDouble("damage.max-fall-bonus", 40.0);
+        double densityPerBlock = cfg.getDouble("damage.density-bonus-per-block", 1.0);
+        double breachArmorFactor = cfg.getDouble("damage.breach-armor-factor", 0.12);
+        double aoeMultiplier = cfg.getDouble("damage.aoe-multiplier", 0.9);
 
-        double aoeRadius = cfg.getDouble("aoe.radius", 4.5);
-        double horizontalKnockback = cfg.getDouble("aoe.horizontal-knockback", 1.15);
-        double verticalBoost = cfg.getDouble("aoe.vertical-boost", 0.45);
+        double aoeRadius = cfg.getDouble("aoe.radius", 5.5);
+        double horizontalKnockback = cfg.getDouble("aoe.horizontal-knockback", 1.35);
+        double verticalBoost = cfg.getDouble("aoe.vertical-boost", 0.55);
         double windBurstKbPerLevel = cfg.getDouble("aoe.wind-burst-knockback-per-level", 0.35);
 
         boolean friendlyFire = cfg.getBoolean("friendly-fire", true);
@@ -245,14 +249,27 @@ public final class ActiveMaceProjectile {
         double dropHeight = Math.max(0.0, peakY - impactLoc.getY());
         double fallBonus = Math.min(maxFallBonus, dropHeight * (fallBonusPerBlock + (densityLevel * densityPerBlock)));
         double smashPower = baseDamage + fallBonus;
-        boolean heavyHit = dropHeight >= 5.0 || densityLevel >= 3;
+        boolean heavyHit = dropHeight >= 4.0 || densityLevel >= 2 || true;
 
-        // Direct hit damage
+        // Direct hit damage (guaranteed minimum HP damage for reliable 2-hit kills even through armor)
         UUID directTargetId = null;
         if (hitEntity instanceof LivingEntity directTarget && canDamage(shooter, directTarget, friendlyFire)) {
             directTargetId = directTarget.getUniqueId();
+            double healthBefore = directTarget.getHealth();
             double totalDirect = smashPower + directHitBonus + computeBreachBonus(directTarget, breachArmorFactor);
             applyDamage(directTarget, shooter, totalDirect);
+            if (!directTarget.isDead() && minDirectHpDamage > 0.0) {
+                double hpDealt = healthBefore - directTarget.getHealth();
+                if (hpDealt < minDirectHpDamage) {
+                    double deficit = minDirectHpDamage - hpDealt;
+                    double nextHealth = Math.max(0.0, directTarget.getHealth() - deficit);
+                    if (nextHealth <= 0.0 && shooter != null && shooter.isOnline()) {
+                        directTarget.damage(totalDirect * 2.0, shooter);
+                    } else {
+                        directTarget.setHealth(nextHealth);
+                    }
+                }
+            }
             applyKnockback(directTarget, impactLoc, 1.0, horizontalKnockback, verticalBoost, windBurstKbPerLevel);
         }
 
@@ -286,7 +303,7 @@ public final class ActiveMaceProjectile {
             playImpactEffects(world, impactLoc, hitBlock, heavyHit, aoeRadius);
         }
 
-        if (cfg.getBoolean("projectile.damage-durability", true)) {
+        if (cfg.getBoolean("projectile.damage-durability", false)) {
             applyDurabilityDamage();
         }
 
@@ -359,28 +376,33 @@ public final class ActiveMaceProjectile {
             world.playSound(impactLoc, Sound.ENTITY_BREEZE_WIND_BURST, 1.0f, 1.1f);
         }
 
-        world.spawnParticle(Particle.FLASH, impactLoc, 1, 0.0, 0.0, 0.0, 0.0);
-        world.spawnParticle(Particle.GUST_EMITTER_LARGE, impactLoc, 1, 0.1, 0.1, 0.1, 0.0);
-        world.spawnParticle(Particle.GUST_EMITTER_SMALL, impactLoc, 1 + windBurstLevel, 0.3, 0.1, 0.3, 0.0);
-        world.spawnParticle(Particle.EXPLOSION, impactLoc, heavyHit ? 3 : 2, 0.4, 0.25, 0.4, 0.0);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, impactLoc, heavyHit ? 40 : 28, 1.1, 0.7, 1.1, 0.32);
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, impactLoc, heavyHit ? 26 : 18, 0.9, 0.4, 0.9, 0.14);
-        world.spawnParticle(Particle.CRIT, impactLoc, 22, 0.7, 0.45, 0.7, 0.2);
+        world.spawnParticle(Particle.FLASH, impactLoc, 2, 0.1, 0.1, 0.1, 0.0);
+        world.spawnParticle(Particle.GUST_EMITTER_LARGE, impactLoc, 2, 0.25, 0.15, 0.25, 0.0);
+        world.spawnParticle(Particle.GUST_EMITTER_SMALL, impactLoc, 2 + windBurstLevel, 0.35, 0.15, 0.35, 0.0);
+        world.spawnParticle(Particle.EXPLOSION, impactLoc, 4, 0.55, 0.35, 0.55, 0.0);
+        world.spawnParticle(Particle.ELECTRIC_SPARK, impactLoc, 55, 1.35, 0.85, 1.35, 0.38);
+        world.spawnParticle(Particle.SOUL_FIRE_FLAME, impactLoc, 35, 1.1, 0.5, 1.1, 0.18);
+        world.spawnParticle(Particle.TOTEM_OF_UNDYING, impactLoc, 25, 0.8, 0.6, 0.8, 0.25);
+        world.spawnParticle(Particle.CRIT, impactLoc, 30, 0.85, 0.55, 0.85, 0.25);
 
-        // Ring of block debris matching the surface hit
+        // Double expanding ring (purple outer + cyan inner) + block debris
         Block debrisBlock = hitBlock;
         if (debrisBlock == null || debrisBlock.getType().isAir()) {
             debrisBlock = impactLoc.clone().subtract(0, 0.6, 0).getBlock();
         }
-        Particle.DustOptions purpleRing = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.35f);
-        int points = Math.max(14, (int) (radius * 5));
+        Particle.DustOptions purpleRing = new Particle.DustOptions(Color.fromRGB(170, 55, 255), 1.5f);
+        Particle.DustOptions cyanRing = new Particle.DustOptions(Color.fromRGB(0, 235, 255), 1.3f);
+        int points = Math.max(18, (int) (radius * 5));
         for (int i = 0; i < points; i++) {
             double angle = (2.0 * Math.PI * i) / points;
-            double ringDist = radius * 0.7;
-            Location ringLoc = impactLoc.clone().add(Math.cos(angle) * ringDist, 0.18, Math.sin(angle) * ringDist);
-            world.spawnParticle(Particle.DUST, ringLoc, 1, 0.05, 0.05, 0.05, 0.0, purpleRing);
+            double outerDist = radius * 0.78;
+            double innerDist = radius * 0.42;
+            Location outerLoc = impactLoc.clone().add(Math.cos(angle) * outerDist, 0.2, Math.sin(angle) * outerDist);
+            Location innerLoc = impactLoc.clone().add(Math.cos(angle) * innerDist, 0.25, Math.sin(angle) * innerDist);
+            world.spawnParticle(Particle.DUST, outerLoc, 1, 0.05, 0.05, 0.05, 0.0, purpleRing);
+            world.spawnParticle(Particle.DUST, innerLoc, 1, 0.04, 0.04, 0.04, 0.0, cyanRing);
             if (!debrisBlock.getType().isAir()) {
-                world.spawnParticle(Particle.BLOCK, ringLoc, 3, 0.15, 0.05, 0.15, 0.08, debrisBlock.getBlockData());
+                world.spawnParticle(Particle.BLOCK, outerLoc, 3, 0.15, 0.05, 0.15, 0.08, debrisBlock.getBlockData());
             }
         }
     }

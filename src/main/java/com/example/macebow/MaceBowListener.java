@@ -81,7 +81,7 @@ public final class MaceBowListener implements Listener {
             return;
         }
 
-        double launchSpeed = plugin.getConfig().getDouble("projectile.no-arrow-launch-speed", 2.8);
+        double launchSpeed = plugin.getConfig().getDouble("projectile.no-arrow-launch-speed", 4.2);
         Vector direction = shooter.getEyeLocation().getDirection().normalize().multiply(launchSpeed);
         Arrow arrow = shooter.launchProjectile(Arrow.class, direction);
         launchMaceWithArrow(shooter, arrow, maceSlot, 1.0);
@@ -121,7 +121,7 @@ public final class MaceBowListener implements Listener {
             event.setConsumeItem(false);
         }
 
-        double velocityMultiplier = plugin.getConfig().getDouble("projectile.velocity-multiplier", 0.95);
+        double velocityMultiplier = plugin.getConfig().getDouble("projectile.velocity-multiplier", 1.35);
         launchMaceWithArrow(shooter, arrow, maceSlot, velocityMultiplier);
     }
 
@@ -137,7 +137,7 @@ public final class MaceBowListener implements Listener {
     }
 
     private boolean isOnCooldown(Player shooter, boolean notify) {
-        double cooldownSeconds = plugin.getConfig().getDouble("cooldown-seconds", 1.5);
+        double cooldownSeconds = plugin.getConfig().getDouble("cooldown-seconds", 0.5);
         if (cooldownSeconds <= 0.0) {
             return false;
         }
@@ -186,7 +186,7 @@ public final class MaceBowListener implements Listener {
         ActiveMaceProjectile active = new ActiveMaceProjectile(plugin, shooter, arrow, launchedMace, maceSlot);
         plugin.getActiveProjectiles().put(arrow.getUniqueId(), active);
 
-        double cooldownSeconds = plugin.getConfig().getDouble("cooldown-seconds", 1.5);
+        double cooldownSeconds = plugin.getConfig().getDouble("cooldown-seconds", 0.5);
         if (cooldownSeconds > 0.0) {
             plugin.getCooldowns().put(shooter.getUniqueId(), System.currentTimeMillis() + (long) (cooldownSeconds * 1000.0));
         }
